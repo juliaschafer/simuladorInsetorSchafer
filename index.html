@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--field);cursor:pointer}
       <details class="bio">
         <summary>Biologia da praga (avançado)</summary>
         <div class="field-label">Peso médio do adulto</div>
-        <div class="num-row"><input type="number" id="pesoInput" class="num-input" min="0.01" step="0.1" value="2.0"><span class="num-unit">mg</span></div>
+        <div class="num-row"><input type="number" id="pesoInput" class="num-input" min="0.00001" step="0.0001" value="0.0011"><span class="num-unit">g</span></div>
         <div class="field-label">Consumo semanal</div>
         <div class="num-row"><input type="number" id="consumoInput" class="num-input" min="0" step="0.5" value="2.0"><span class="num-unit">× peso/sem</span></div>
         <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5" id="bioNote"></div>
@@ -287,13 +287,18 @@ input[type=range]{width:100%;accent-color:var(--field);cursor:pointer}
         <h2 class="card-h"><span class="num">2</span> Impacto na massa de grãos</h2>
         <div class="results" style="margin-top:0">
           <div class="stat"><div class="k">Grão consumido</div><div class="v" id="stEaten">0 <small>kg</small></div></div>
-          <div class="stat"><div class="k">% do lote</div><div class="v" id="stPctLote">0<small>%</small></div></div>
           <div class="stat"><div class="k">Consumo na semana</div><div class="v" id="stEatWeek">0 <small>kg</small></div></div>
-          <div class="stat"><div class="k">Biomassa de insetos</div><div class="v" id="stBio">0 <small>g</small></div></div>
-          <div class="stat"><div class="k">Prejuízo estimado</div><div class="v" id="stMoney">—</div></div>
+          <div class="stat"><div class="k">Biomassa de insetos</div><div class="v" id="stBio">0 <small>kg</small></div></div>
+        </div>
+
+        <div class="card-h" style="margin:18px 0 10px;color:var(--rust)"><span class="num" style="background:var(--rust)">R$</span> Estrago comercial &middot; faixa 1:3 a 1:10</div>
+        <div class="results" style="margin-top:0">
+          <div class="stat"><div class="k">Estrago total (comprometido)</div><div class="v" id="stEstrago" style="font-size:16px">0 <small>kg</small></div></div>
+          <div class="stat"><div class="k">% do lote comprometido</div><div class="v" id="stPctComp" style="font-size:16px">0<small>%</small></div></div>
+          <div class="stat"><div class="k">Prejuízo estimado (R$)</div><div class="v" id="stMoney" style="font-size:14px">—</div></div>
         </div>
         <div class="loss-bar"><span id="lossFill"></span></div>
-        <div class="loss-cap"><span id="lossKg">0 kg de 1.020 kg</span><span id="lossPct">0% do lote</span></div>
+        <div class="loss-cap"><span id="lossKg">estrago sobre o lote</span><span id="lossPct">0% – 0%</span></div>
       </section>
 
       <!-- Gráfico -->
@@ -320,13 +325,22 @@ input[type=range]{width:100%;accent-color:var(--field);cursor:pointer}
     <b>biomassa viva</b> (<code>população × peso do adulto</code>) cresce: parte do grão consumido é convertida em corpo de inseto —
     eles ganham peso enquanto a colônia se multiplica — e o restante vira frass (pó/resíduo). Os insetos também engordam visualmente
     ao longo das semanas.<br>
-    <b>Parâmetros a confirmar</b> (não constam nos documentos, agora editáveis diretamente no painel): peso médio do adulto
-    (~2,5 mg <i>R. dominica</i>; ~2,0 mg <i>Tribolium</i>) e o consumo do <i>Tribolium</i>, que é praga <b>secundária</b> — não perfura
-    o grão íntegro, alimenta-se de quirera, farelo e do frass de <i>R. dominica</i>, então seu dano direto de massa é limitado e sua
-    ação real é amplificada na presença da praga primária. As perdas severas do documento (43–64% em 6–7 meses) pressupõem
+    <b>Consumo:</b> a cada semana, <b>todos</b> os insetos vivos (novos e já existentes) comem 6× o próprio peso — consumo da semana
+    <code>= população × peso × 6</code>. Peso do adulto padrão <b>0,0011 g</b> (≈1,1 mg), editável no painel, assim como o fator de consumo
+    (não constam nas planilhas de crescimento; o documento de infestação embasa o 5–6×/semana de <i>R. dominica</i>). <i>Tribolium</i> é
+    praga secundária — na prática não perfura o grão íntegro (come quirera/farelo/frass), então o valor 6× para ela é uma escolha sua, ajustável. As perdas severas do documento (43–64% em 6–7 meses) pressupõem
     infestação inicial densa (2–8 insetos/kg); como esta ferramenta parte de uma colônia absoluta pequena, o <b>%</b> escala com o
-    tamanho do lote escolhido. Desenhos esquemáticos; acima de 240 indivíduos a tela usa escala visual, mas os números permanecem
-    exatos. Ferramenta de apoio à decisão em pós-colheita, não garantia de campo.
+    tamanho do lote escolhido.<br>
+    <b>Nível de risco</b> (dados reais do documento): definido pela <b>multiplicação projetada</b> da população no período —
+    sem desenvolvimento/declínio → <b>Nulo</b>; ~1,8–3× (perda 0,5–1%) → <b>Baixo</b>; faixa intermediária → <b>Moderado</b> /
+    <b>Alto</b>; 600 a &gt;2.000× (perda 43–64%) → <b>Crítico</b>. Depende da temperatura e da duração, então reflete o desfecho
+    projetado, não só a temperatura.<br>
+    <b>Estrago comercial e prejuízo:</b> além do grão fisicamente consumido, o lote sofre comprometimento qualitativo/comercial
+    (odor, quinonas, fungos, frass, queda de PH e de glúten de panificação). Pelos dados reais, cada unidade consumida compromete
+    de <b>3 a 10</b> unidades do lote (relação 1:3 a 1:10, conforme a praga e o nível de infestação) — a ≈1:5, cerca de
+    <b>20% de consumo já compromete 100%</b> do lote. O prejuízo em reais é esse estrago comercial (limitado a 100% do lote)
+    convertido em sacas de 60 kg × preço da saca, exibido como faixa mínima (1:3) a máxima (1:10). Desenhos esquemáticos; acima de
+    240 indivíduos a tela usa escala visual, mas os números permanecem exatos. Ferramenta de apoio à decisão em pós-colheita, não garantia de campo.
     <div class="foot-legal">
       © 2026 <a href="https://schafersolucoes.com.br/" target="_blank" rel="noopener">Schäfer — Soluções para o Agronegócio</a>.
       Todos os direitos reservados. Desenvolvido por <a href="mailto:juliakellerschafer@gmail.com">Julia Keller Schäfer</a>.
@@ -361,27 +375,26 @@ const R_RHYZOPERTHA = {
   32:0.54, 33:0.55, 34:0.54, 35:0.51
 };
 
-// Nível de risco de Tribolium — rótulos EXATOS da planilha (coluna "Nível de Risco").
-const RISK_TRIBOLIUM = {
-  18:'Nulo / Declínio',19:'Nulo / Declínio',20:'Nulo / Estável',
-  21:'Baixo',22:'Baixo',23:'Baixo',24:'Moderado',25:'Moderado',26:'Moderado',
-  27:'Crítico',28:'Crítico',29:'Crítico',
-  30:'Crítico (Explosivo)',31:'Crítico (Explosivo)',32:'Crítico (Explosivo)',
-  33:'Crítico (Explosivo)',34:'Crítico (Explosivo)',35:'Crítico (Explosivo)'
-};
-
-// Nível de risco de Rhyzopertha — fórmula EXATA da planilha (aba "Resumo"):
-// =IF(T<20,"Nulo / Declínio",IF(T<23,"Baixo",IF(T<26,"Moderado","Crítico (Severo)")))
-function riskRhyzopertha(temp){
-  if (temp < 20) return 'Nulo / Declínio';
-  if (temp < 23) return 'Baixo';
-  if (temp < 26) return 'Moderado';
-  return 'Crítico (Severo)';
+/* Nível de risco baseado na MULTIPLICAÇÃO projetada da população no período,
+   ancorado nos DADOS REAIS do documento de infestação (trigo, 6–7 meses):
+     • sem desenvolvimento / declínio ......... grãos conservados  -> Nulo
+     • ~1,8 a 3×  (perda 0,5–1%) .............. danos leves        -> Baixo
+     • faixa intermediária .................... infestação ativa   -> Moderado / Alto
+     • 600 a >2.000×  (perda 43–64%) .......... destruição total   -> Crítico
+   A multiplicação depende da temperatura (taxa r) E da duração escolhida,
+   então o risco reflete o desfecho projetado, não só a temperatura. */
+function nivelRisco(mult){
+  if (mult < 1)    return 'Nulo / Declínio';
+  if (mult < 1.5)  return 'Nulo / Estável';
+  if (mult < 5)    return 'Baixo';      // danos leves (doc: 1,8–3×)
+  if (mult < 50)   return 'Moderado';
+  if (mult < 250)  return 'Alto';
+  return 'Crítico';                     // destruição total (doc: 600–2.000×)
 }
 
 const SPECIES = {
-  tribolium:  {nome:'Tribolium castaneum', r:R_TRIBOLIUM,  risk:t=>RISK_TRIBOLIUM[t]},
-  rhyzopertha:{nome:'Rhyzopertha dominica', r:R_RHYZOPERTHA, risk:riskRhyzopertha}
+  tribolium:  {nome:'Tribolium castaneum', r:R_TRIBOLIUM},
+  rhyzopertha:{nome:'Rhyzopertha dominica', r:R_RHYZOPERTHA}
 };
 
 /** Taxa semanal r para espécie/temperatura (fonte: tabelas acima). */
@@ -409,30 +422,32 @@ function calcularPopulacao(popAnterior, r){
 // Peso corporal médio do adulto (mg).
 // [PARÂMETRO A CONFIRMAR] — NÃO consta nos documentos; estimativa de
 // literatura, deixada editável de propósito.
-const PESO_INSETO_MG = {
-  rhyzopertha: 2.5,   // R. dominica: adulto ~2–3 mg
-  tribolium:   2.0    // T. castaneum: adulto ~2 mg
+// Peso corporal médio do adulto, em GRAMAS.
+// [PARÂMETRO A CONFIRMAR] — valor informado pela usuária (0,0011 g ≈ 1,1 mg),
+// editável no painel.
+const PESO_INSETO_G = {
+  rhyzopertha: 0.0011,   // 0,0011 g ≈ 1,1 mg
+  tribolium:   0.0011    // 0,0011 g ≈ 1,1 mg
 };
 
 // Consumo semanal, em múltiplos do peso corporal (× peso/semana).
-// Valores-padrão que preenchem o painel; editáveis pelo usuário.
+// TODOS os insetos vivos na semana (novos + já existentes) consomem esse tanto.
 const CONSUMO_SEMANAL = {
   // FONTE (documento): R. dominica come 5 a 6× o próprio peso por semana.
   rhyzopertha: 6.0,   // topo da faixa 5–6 informada (editável)
-  // Tribolium é praga SECUNDÁRIA: não perfura o grão íntegro, alimenta-se
-  // de quirera, farelo e do frass gerado por R. dominica. O documento NÃO
-  // fornece múltiplo numérico para ela.
-  tribolium:   2.0    // [PARÂMETRO A CONFIRMAR] — estimativa conservadora
+  // Cada inseto (novo ou já existente) come 6× o próprio peso por semana.
+  tribolium:   6.0    // definido pela usuária (editável)
 };
 
 /** Grão consumido por uma população durante uma semana (kg).
- *  Por inseto = peso × fator; total = população × peso × fator. */
-function calcularConsumoSemana(pop, pesoMg, fator){
-  return pop * pesoMg * fator / 1e6;       // mg -> kg
+ *  Conta TODA a população viva na semana: por inseto = peso × fator;
+ *  total = população × peso × fator. peso em gramas -> resultado em kg. */
+function calcularConsumoSemana(pop, pesoG, fator){
+  return pop * pesoG * fator / 1000;       // g -> kg
 }
-/** Biomassa total viva dos insetos (g) = população × peso do adulto. */
-function calcularBiomassa(pop, pesoMg){
-  return pop * pesoMg / 1000;              // mg -> g
+/** Biomassa total viva dos insetos (g) = população × peso do adulto (g). */
+function calcularBiomassa(pop, pesoG){
+  return pop * pesoG;                      // já em gramas
 }
 
 /* =======================================================================
@@ -442,13 +457,13 @@ const rand = (a,b)=>a+Math.random()*(b-a);
 const fmt = n => Math.round(n).toLocaleString('pt-BR');
 const pct = r => (r>=0?'+':'') + (r*100).toFixed(0);
 
-// Mapa de cor por família de risco (paleta Schäfer).
+// Mapa de cor por nível de risco (paleta Schäfer): baixo=verde ... crítico=vinho.
 function riskStyle(label){
-  if (label.startsWith('Nulo'))       return {c:'#6b6d5f', bg:'#eceadd'};
-  if (label==='Baixo')                return {c:'#8a7a1f', bg:'#f6efd4'};
-  if (label==='Moderado')             return {c:'#a6431f', bg:'#f7e3d6'};
-  if (label==='Crítico')              return {c:'#8e2f36', bg:'#f4dcdd'};
-  return {c:'#7a1f2a', bg:'#efd0d2'}; // Crítico (Explosivo) / (Severo)
+  if (label.startsWith('Nulo')) return {c:'#6b6d5f', bg:'#eceadd'};
+  if (label==='Baixo')          return {c:'#3f7d4e', bg:'#e3efe1'};
+  if (label==='Moderado')       return {c:'#b8801f', bg:'#f7ecd2'};
+  if (label==='Alto')           return {c:'#a6431f', bg:'#f7e0d2'};
+  return {c:'#8e2f36', bg:'#f2d6d8'}; // Crítico
 }
 
 /* =======================================================================
@@ -639,6 +654,13 @@ let growthScale=1;              // fator visual: insetos "engordam" ao longo das
 // Formata número: com 2 casas quando pequeno (< 10), inteiro com milhar acima.
 const fmt2 = v => v<10 ? v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : fmt(v);
 
+// Massa SEMPRE em kg, com casas decimais suficientes para valores pequenos.
+function kgTxt(kg){
+  const d = kg>=1000 ? 0 : kg>=1 ? 2 : kg>=0.01 ? 4 : 6;
+  return kg.toLocaleString('pt-BR',{maximumFractionDigits:d})+' kg';
+}
+const kgHTML = kg => kgTxt(kg).replace(/ kg$/,' <small>kg</small>');
+
 let state=null, rafId=null, weekTimer=null, running=false;
 
 // Ajusta resolução dos canvas ao tamanho real (nitidez em telas retina).
@@ -711,7 +733,9 @@ function passoSemana(){
 
 function atualizarPainel(){
   const s=state, esp=SPECIES[s.especie];
-  const risco=esp.risk(s.temp);
+  // risco = multiplicação projetada da população no período (dados reais do documento)
+  const multProjetada = Math.pow(1+s.r, s.totalWeeks);
+  const risco=nivelRisco(multProjetada);
   const rs=riskStyle(risco);
   // HUD
   $('hudWeek').textContent=s.week;
@@ -731,24 +755,34 @@ function atualizarPainel(){
   b.querySelector('.dot').style.background=rs.c;
   b.querySelector('.lbl').textContent=risco;
 
-  // ----- impacto na massa de grãos -----
-  const pctLote = s.loteKg ? s.consumidoAcum/s.loteKg*100 : 0;
-  $('stEaten').innerHTML   = fmt2(s.consumidoAcum)+' <small>kg</small>';
-  $('stPctLote').innerHTML = pctLote.toLocaleString('pt-BR',{maximumFractionDigits:1})+'<small>%</small>';
-  $('stEatWeek').innerHTML = fmt2(s.consumoSemana)+' <small>kg</small>';
-  $('stBio').innerHTML     = fmt2(s.biomassa)+' <small>g</small>';
-  $('hudLost').textContent = fmt2(s.consumidoAcum)+' kg';
-  $('lossFill').style.width = Math.min(100,pctLote)+'%';
-  $('lossKg').textContent   = fmt2(s.consumidoAcum)+' kg de '+fmt(s.loteKg)+' kg';
-  $('lossPct').textContent  = pctLote.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% do lote';
+  // ----- impacto físico (consumo real) -----
+  $('stEaten').innerHTML   = kgHTML(s.consumidoAcum);
+  $('stEatWeek').innerHTML = kgHTML(s.consumoSemana);
+  $('stBio').innerHTML     = kgHTML(s.biomassa/1000);   // biomassa (g) -> kg
+  $('hudLost').textContent = kgTxt(s.consumidoAcum);
 
-  // ----- prejuízo estimado: grão perdido convertido em sacas × preço -----
+  // ----- estrago comercial (DADOS REAIS): o consumo real amplia o dano comercial
+  //       numa relação de 1:3 (mín) a 1:10 (máx), limitado a 100% do lote.
+  //       Referência: a ~1:5, ≈20% de consumo já compromete 100% do lote. -----
+  const estragoMin = Math.min(s.loteKg, s.consumidoAcum*3);   // 1:3
+  const estragoMax = Math.min(s.loteKg, s.consumidoAcum*10);  // 1:10
+  const pctMin = s.loteKg ? estragoMin/s.loteKg*100 : 0;
+  const pctMax = s.loteKg ? estragoMax/s.loteKg*100 : 0;
+  const d1 = v => v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  $('stEstrago').innerHTML = kgTxt(estragoMin).replace(/ kg$/,'')+' – '+kgHTML(estragoMax);
+  $('stPctComp').innerHTML = d1(pctMin)+' – '+d1(pctMax)+'<small>%</small>';
+  $('lossFill').style.width = Math.min(100,pctMax)+'%';
+  $('lossKg').textContent   = 'estrago sobre '+kgTxt(s.loteKg);
+  $('lossPct').textContent  = d1(pctMin)+'% – '+d1(pctMax)+'% comprometido';
+
+  // ----- prejuízo em reais: estrago comercial → sacas (60 kg) × preço -----
   const preco = parseFloat($('preco').value);
-  const sacas = s.consumidoAcum / 60;                 // 1 saca = 60 kg
-  const prejuizo = (!isNaN(preco) && preco>0) ? sacas*preco : null;
-  $('stMoney').textContent = prejuizo==null
-    ? '—'
-    : 'R$ '+prejuizo.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  if (!isNaN(preco) && preco>0){
+    const brl = v => 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    $('stMoney').innerHTML = brl((estragoMin/60)*preco)+' <small>–</small> '+brl((estragoMax/60)*preco);
+  } else {
+    $('stMoney').textContent = '—';
+  }
 
   // ganho de peso visual: insetos engordam até +50% ao longo da simulação
   growthScale = 1 + 0.5*(s.week/s.totalWeeks);
@@ -763,7 +797,7 @@ function novoEstado(){
   const p0=Math.max(1, Math.round(parseFloat($('pop0').value)||10));
   const loteKg=Math.max(0.001, parseFloat($('lote').value)||60)*1000;   // t -> kg
   const pesoP=parseFloat($('pesoInput').value);
-  const peso=isNaN(pesoP)?PESO_INSETO_MG[especie]:Math.max(0.01,pesoP);
+  const peso=isNaN(pesoP)?PESO_INSETO_G[especie]:Math.max(0.00001,pesoP);
   const consP=parseFloat($('consumoInput').value);
   const consumo=isNaN(consP)?CONSUMO_SEMANAL[especie]:Math.max(0,consP);
   const r=calcularTaxaCrescimento(especie,temp);
@@ -810,11 +844,11 @@ function botoes({start,pause,resume,reset}){
 // Preenche os campos de biologia com os padrões da espécie e explica a fonte.
 function atualizarBioNote(sp){
   $('bioNote').innerHTML = sp==='rhyzopertha'
-    ? '<b>Fonte:</b> <i>R. dominica</i> consome 5–6× o próprio peso/semana (documento) — padrão 6×. O peso do adulto (~2–3 mg) é estimativa de literatura, editável.'
-    : '<b>Nota:</b> <i>Tribolium</i> é praga <b>secundária</b> — não perfura o grão íntegro (come quirera/farelo/frass), então o documento não fornece um múltiplo. Valor conservador, editável.';
+    ? '<b>Fonte:</b> <i>R. dominica</i> consome 5–6× o próprio peso/semana (documento) — padrão 6×. Peso do adulto 0,0011 g (≈1,1 mg), editável. <b>Todos</b> os insetos vivos na semana consomem, não só os novos.'
+    : 'Cada inseto (novo ou já existente) come 6× o próprio peso por semana. Peso do adulto 0,0011 g (≈1,1 mg), editável.';
 }
 function aplicarPadraoEspecie(sp){
-  $('pesoInput').value = PESO_INSETO_MG[sp];
+  $('pesoInput').value = PESO_INSETO_G[sp];
   $('consumoInput').value = CONSUMO_SEMANAL[sp];
   atualizarBioNote(sp);
 }
