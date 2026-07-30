@@ -295,7 +295,10 @@ input[type=range]{width:100%;accent-color:var(--field);cursor:pointer}
         <div class="results" style="margin-top:0">
           <div class="stat"><div class="k">Estrago total (comprometido)</div><div class="v" id="stEstrago" style="font-size:16px">0 <small>kg</small></div></div>
           <div class="stat"><div class="k">% do lote comprometido</div><div class="v" id="stPctComp" style="font-size:16px">0<small>%</small></div></div>
-          <div class="stat"><div class="k">Prejuízo estimado (R$)</div><div class="v" id="stMoney" style="font-size:14px">—</div></div>
+        </div>
+        <div class="results" style="margin-top:10px">
+          <div class="stat"><div class="k">Prejuízo mínimo (1:3)</div><div class="v" id="stMoneyMin" style="font-size:17px">—</div></div>
+          <div class="stat"><div class="k">Prejuízo máximo (1:10)</div><div class="v" id="stMoneyMax" style="font-size:17px">—</div></div>
         </div>
         <div class="loss-bar"><span id="lossFill"></span></div>
         <div class="loss-cap"><span id="lossKg">estrago sobre o lote</span><span id="lossPct">0% – 0%</span></div>
@@ -776,12 +779,15 @@ function atualizarPainel(){
   $('lossPct').textContent  = d1(pctMin)+'% – '+d1(pctMax)+'% comprometido';
 
   // ----- prejuízo em reais: estrago comercial → sacas (60 kg) × preço -----
+  //       mínimo = consumo×3 (1:3) ; máximo = consumo×10 (1:10)
   const preco = parseFloat($('preco').value);
   if (!isNaN(preco) && preco>0){
     const brl = v => 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-    $('stMoney').innerHTML = brl((estragoMin/60)*preco)+' <small>–</small> '+brl((estragoMax/60)*preco);
+    $('stMoneyMin').textContent = brl((estragoMin/60)*preco);   // 1:3
+    $('stMoneyMax').textContent = brl((estragoMax/60)*preco);   // 1:10
   } else {
-    $('stMoney').textContent = '—';
+    $('stMoneyMin').textContent = '—';
+    $('stMoneyMax').textContent = '—';
   }
 
   // ganho de peso visual: insetos engordam até +50% ao longo da simulação
